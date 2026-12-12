@@ -2,12 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { monthlyPayment, amortization, scoreApplicant, validateClabe } from '../src/finance.js';
 
 describe('monthlyPayment', () => {
-    it('100,000 to 36% annual interest rate for 30 years should be 10,046.21', () => {
-        expect(monthlyPayment(100000, 36, 30)).toBeCloseTo(10046.21, 2);
-    });
-    it('rate 0 should divide the amount by the months', () => {
-        expect(monthlyPayment(12_000, 0, 12)).toBe(1000);
-    });
+  it('100,000 at 36% annual over 12 months = 10,046.21', () => {
+    expect(monthlyPayment(100_000, 36, 12)).toBeCloseTo(10046.21, 2);
+  });
+  it('zero rate splits the principal evenly', () => {
+    expect(monthlyPayment(12_000, 0, 12)).toBe(1000);
+  });
 });
 
 describe('amortization', () => {
