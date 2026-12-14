@@ -7,7 +7,11 @@
 
 An MCP (Model Context Protocol) server that gives AI agents credit-risk tools: loan payment calculation, rule-based applicant scoring and Mexican CLABE validation.
 
-Connect it to Claude Desktop, Cursor, Grok Build or any MCP client, and the agent can evaluate a loan request with deterministic, testable calculations instead of doing the math itself.
+It is deployed as a public remote MCP server, so you can add it to Claude, ChatGPT, Cursor, Grok Build or any MCP client with just a URL. The agent then evaluates a loan request with deterministic, testable calculations instead of doing the math itself.
+
+**Live demo:** [credit-risk-mcp.vercel.app](https://credit-risk-mcp.vercel.app)
+
+**MCP endpoint (Streamable HTTP):** `https://credit-risk-mcp.vercel.app/api/mcp`
 
 ## Demo
 
@@ -40,7 +44,69 @@ All inputs are validated with Zod schemas. Invalid input returns an MCP tool err
 
 Score ≥ 70 → `APPROVE` · 50–69 → `MANUAL_REVIEW` · below 50 → `REJECT`.
 
-## Quick start
+## Connect it to your AI agent
+
+The server is public and needs no authentication. Use this URL in any MCP client that supports remote servers:
+
+```
+https://credit-risk-mcp.vercel.app/api/mcp
+```
+
+### Claude (web, desktop and mobile)
+
+1. Go to **Customize → Connectors**.
+2. Click **+ Add → Add custom connector**.
+3. Paste the URL, click **Continue**, choose **No sign-in** and click **Add**.
+
+Available on all plans, including Free (one custom connector). See [Claude's guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+### Claude Code
+
+```bash
+claude mcp add --transport http credit-risk https://credit-risk-mcp.vercel.app/api/mcp
+```
+
+### ChatGPT
+
+1. Go to [chatgpt.com/plugins](https://chatgpt.com/plugins), click **+** and **Add custom MCP server**.
+2. Enter a name, paste the URL as the **Server URL** and choose **No authentication**.
+3. Accept the warning, select **Create as a plugin** and install it.
+4. In a chat, type `@` and select the plugin.
+
+Availability depends on your plan and workspace settings. See [OpenAI's guide](https://developers.openai.com/api/docs/guides/developer-mode).
+
+### Cursor
+
+Add to `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for every project:
+
+```json
+{
+  "mcpServers": {
+    "credit-risk": {
+      "url": "https://credit-risk-mcp.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+### Grok Build
+
+```bash
+grok mcp add --transport http credit-risk https://credit-risk-mcp.vercel.app/api/mcp
+grok mcp list
+```
+
+Grok Build also reads `.cursor/mcp.json`, so the Cursor config above works there too. See the [Grok Build MCP docs](https://docs.grok.com/build/features/mcp-servers).
+
+### MCP Inspector
+
+```bash
+npx @modelcontextprotocol/inspector --cli https://credit-risk-mcp.vercel.app/api/mcp --method tools/list
+npx @modelcontextprotocol/inspector --cli https://credit-risk-mcp.vercel.app/api/mcp \
+  --method tools/call --tool-name validate_clabe --tool-arg clabe=002010077777777771
+```
+
+## Run it locally (optional)
 
 Requires Node.js 22.12 or later.
 
@@ -51,14 +117,12 @@ npm install
 npm run build
 ```
 
-### Claude Desktop
-
-Settings → Developer → Edit Config, then add:
+Then point any stdio MCP client at the compiled entry point:
 
 ```json
 {
   "mcpServers": {
-    "credit-risk": {
+    "credit-risk-local": {
       "command": "node",
       "args": ["/absolute/path/to/credit-risk-mcp/dist/stdio.js"]
     }
@@ -66,55 +130,26 @@ Settings → Developer → Edit Config, then add:
 }
 ```
 
-Restart Claude Desktop. If you use nvm or fnm, replace `node` with the full path from `which node`.
-
-### Cursor / Grok Build
-
-Create `.cursor/mcp.json` in your project (or `~/.cursor/mcp.json` for every project):
-
-```json
-{
-  "mcpServers": {
-    "credit-risk": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["/absolute/path/to/credit-risk-mcp/dist/stdio.js"]
-    }
-  }
-}
-```
-
-Or with the Grok Build CLI:
-
-```bash
-grok mcp add credit-risk -- node /absolute/path/to/credit-risk-mcp/dist/stdio.js
-```
-
-### MCP Inspector
-
-```bash
-# Web UI
-npx @modelcontextprotocol/inspector node dist/stdio.js
-
-# CLI
-npx @modelcontextprotocol/inspector --cli node dist/stdio.js --method tools/list
-npx @modelcontextprotocol/inspector --cli node dist/stdio.js \
-  --method tools/call --tool-name validate_clabe --tool-arg clabe=002010077777777771
-```
+If you use nvm or fnm, replace `node` with the full path from `which node`.
 
 ## Architecture
 
 ```
+api/
+└── mcp.ts         # Vercel Function: serves the MCP endpoint over Streamable HTTP
+public/
+└── index.html     # Landing page with connection instructions
 src/
-├── finance.ts   # Pure domain logic (no MCP dependency): payments, scoring, CLABE
-├── mcp-server.ts # createServer(): registers the tools and their Zod schemas
-└── stdio.ts     # Entry point: connects the server to the stdio transport
+├── finance.ts     # Pure domain logic (no MCP dependency): payments, scoring, CLABE
+├── mcp-server.ts  # createServer(): registers the tools and their Zod schemas
+├── handler.ts     # Web-standard HTTP handler (stateless, one server per request)
+└── stdio.ts       # Local entry point: connects the server to the stdio transport
 test/
 ├── finance.test.ts  # Unit tests for the domain logic (written test-first)
 └── server.test.ts   # Integration test: in-memory MCP client lists and calls the tools
 ```
 
-The domain logic is kept separate from the protocol layer, so the financial calculations can be tested without MCP and reused in another transport (for example HTTP) without changes.
+The domain logic is kept separate from the protocol layer, so the financial calculations can be tested without MCP. The same `createServer()` is served over stdio for local clients and over Streamable HTTP on Vercel, with no changes to the tools.
 
 Built with the [MCP TypeScript SDK v2](https://www.npmjs.com/package/@modelcontextprotocol/server) (`@modelcontextprotocol/server`), Zod 4, TypeScript in strict mode and Vitest.
 
@@ -131,10 +166,9 @@ CI runs build and tests on Node 22 and 24 with GitHub Actions on every push and 
 
 ## Roadmap
 
-- Streamable HTTP transport for remote use
 - MCP prompt `evaluate_loan_request` that chains the three tools
 - MCP resource exposing the credit policy as markdown
-- OAuth authorization for multi-user deployments
+- OAuth authorization and rate limiting for the public endpoint
 
 ## Disclaimer
 
