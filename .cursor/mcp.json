@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "credit-risk": {
+      "type": "stdio",
+      "command": "/Users/jcesar/.nvm/versions/node/v26.14.0/bin/node",
+      "args": ["/Users/jcesar/documents/repos/credit-risk-mcp/dist/index.js"]
+    }
+  }
+}
