@@ -2,7 +2,7 @@
   "name": "credit-risk-mcp",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/server.js",
+  "main": "dist/mcp-server.js",
   "scripts": {
     "test": "vitest run",
     "build": "tsc",

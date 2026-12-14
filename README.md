@@ -107,7 +107,7 @@ npx @modelcontextprotocol/inspector --cli node dist/stdio.js \
 ```
 src/
 ├── finance.ts   # Pure domain logic (no MCP dependency): payments, scoring, CLABE
-├── server.ts    # createServer(): registers the tools and their Zod schemas
+├── mcp-server.ts # createServer(): registers the tools and their Zod schemas
 └── stdio.ts     # Entry point: connects the server to the stdio transport
 test/
 ├── finance.test.ts  # Unit tests for the domain logic (written test-first)

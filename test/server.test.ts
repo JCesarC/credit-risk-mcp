@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Client, type CallToolResult } from '@modelcontextprotocol/client';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
-import { createServer } from '../src/server.js';
+import { createServer } from '../src/mcp-server.js';
 
 async function withClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
   const [clientT, serverT] = InMemoryTransport.createLinkedPair();
