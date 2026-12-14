@@ -13,12 +13,6 @@ It is deployed as a public remote MCP server, so you can add it to Claude, ChatG
 
 **MCP endpoint (Streamable HTTP):** `https://credit-risk-mcp.vercel.app/api/mcp`
 
-## Demo
-
-<!-- Replace this comment with the video: edit this file on github.com, drag the .mp4 here, and GitHub will insert a player link. -->
-
-https://github.com/user-attachments/assets/REPLACE-WITH-VIDEO-ID
-
 > Prompt used: *"A client earns 20,000 MXN/month, pays 6,000 in debt, has 3 months at their job and 1 late payment. They want 50,000 MXN over 12 months at 45% annual interest, and their CLABE is 002010077777777771. Should we approve this loan?"*
 >
 > The agent calls all three tools and rejects the loan: payment of 5,250.62 MXN/month, DTI of 56.3%, score 25, valid Banamex CLABE.
