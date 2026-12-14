@@ -60,7 +60,7 @@ Settings → Developer → Edit Config, then add:
   "mcpServers": {
     "credit-risk": {
       "command": "node",
-      "args": ["/absolute/path/to/credit-risk-mcp/dist/index.js"]
+      "args": ["/absolute/path/to/credit-risk-mcp/dist/stdio.js"]
     }
   }
 }
@@ -78,7 +78,7 @@ Create `.cursor/mcp.json` in your project (or `~/.cursor/mcp.json` for every pro
     "credit-risk": {
       "type": "stdio",
       "command": "node",
-      "args": ["/absolute/path/to/credit-risk-mcp/dist/index.js"]
+      "args": ["/absolute/path/to/credit-risk-mcp/dist/stdio.js"]
     }
   }
 }
@@ -87,18 +87,18 @@ Create `.cursor/mcp.json` in your project (or `~/.cursor/mcp.json` for every pro
 Or with the Grok Build CLI:
 
 ```bash
-grok mcp add credit-risk -- node /absolute/path/to/credit-risk-mcp/dist/index.js
+grok mcp add credit-risk -- node /absolute/path/to/credit-risk-mcp/dist/stdio.js
 ```
 
 ### MCP Inspector
 
 ```bash
 # Web UI
-npx @modelcontextprotocol/inspector node dist/index.js
+npx @modelcontextprotocol/inspector node dist/stdio.js
 
 # CLI
-npx @modelcontextprotocol/inspector --cli node dist/index.js --method tools/list
-npx @modelcontextprotocol/inspector --cli node dist/index.js \
+npx @modelcontextprotocol/inspector --cli node dist/stdio.js --method tools/list
+npx @modelcontextprotocol/inspector --cli node dist/stdio.js \
   --method tools/call --tool-name validate_clabe --tool-arg clabe=002010077777777771
 ```
 
@@ -108,7 +108,7 @@ npx @modelcontextprotocol/inspector --cli node dist/index.js \
 src/
 ├── finance.ts   # Pure domain logic (no MCP dependency): payments, scoring, CLABE
 ├── server.ts    # createServer(): registers the tools and their Zod schemas
-└── index.ts     # Entry point: connects the server to the stdio transport
+└── stdio.ts     # Entry point: connects the server to the stdio transport
 test/
 ├── finance.test.ts  # Unit tests for the domain logic (written test-first)
 └── server.test.ts   # Integration test: in-memory MCP client lists and calls the tools
