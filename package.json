@@ -2,12 +2,11 @@
   "name": "credit-risk-mcp",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/mcp-server.js",
   "scripts": {
-    "test": "vitest run",
     "build": "tsc",
-    "start": "node dist/stdio.js",
-    "dev": "tsx src/stdio.ts"
+    "test": "vitest run",
+    "stdio": "node dist/stdio.js",
+    "dev:stdio": "tsx src/stdio.ts"
   },
   "keywords": [],
   "author": "",
@@ -23,8 +22,5 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  },
-  "bin": {
-    "credit-risk-mcp": "dist/stdio.js"
   }
 }

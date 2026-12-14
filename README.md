@@ -121,7 +121,7 @@ Built with the [MCP TypeScript SDK v2](https://www.npmjs.com/package/@modelconte
 ## Development
 
 ```bash
-npm run dev      # Run the server from source with tsx
+npm run dev:stdio # Run the stdio server from source with tsx
 npm test         # Run unit and integration tests
 npx vitest       # Watch mode
 npm run build    # Compile to dist/
